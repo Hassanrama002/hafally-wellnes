@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LTC - Admin Control Panel</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-[#0b1329] text-white min-h-screen font-sans flex flex-col justify-between">
+
+    <header class="bg-[#1c2541] border-b border-[#2a3a5c] py-4 px-6 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-8 bg-blue-500 rounded-full shadow-[0_0_15px_#3b82f6]"></div>
+                <div>
+                    <h1 class="text-xl font-black tracking-wider">LTC <span class="text-blue-400 font-light text-base">ADMIN</span></h1>
+                    <p class="text-[9px] uppercase tracking-widest text-gray-400">Secure Database Stock Inserter</p>
+                </div>
+            </div>
+            <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20 flex items-center gap-1.5">
+                <i class="fa-solid fa-cloud"></i> Supabase Engine Ready
+            </span>
+        </div>
+    </header>
+
+    <main class="max-w-xl mx-auto w-full px-4 my-8 flex-grow">
+        <div class="bg-[#1c2541] border border-[#2a3a5c] rounded-2xl p-6 shadow-2xl">
+            <h2 class="text-lg font-bold mb-5 flex items-center gap-2 border-b border-white/10 pb-3 text-blue-400">
+                <i class="fa-solid fa-circle-plus"></i> Ingiza Bidhaa Mpya
+            </h2>
+            
+            <form id="adminForm" class="space-y-4" onsubmit="uploadToSupabase(event)">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Jina la Bidhaa / Huduma</label>
+                    <input type="text" id="pName" required placeholder="Mfano: Premium Forex Course, Charger, nk." 
+                        class="w-full bg-[#0b1329] text-white px-4 py-3 border border-[#2a3a5c] rounded-xl outline-none focus:border-blue-500 transition-all placeholder-gray-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Bei (TZS)</label>
+                    <input type="number" id="pPrice" required placeholder="Mfano: 350000" 
+                        class="w-full bg-[#0b1329] text-white px-4 py-3 border border-[#2a3a5c] rounded-xl outline-none focus:border-blue-500 transition-all placeholder-gray-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Link ya Picha (Image URL)</label>
+                    <input type="url" id="pImage" placeholder="Bandika link ya picha kutoka mtandaoni" 
+                        class="w-full bg-[#0b1329] text-white px-4 py-3 border border-[#2a3a5c] rounded-xl outline-none focus:border-blue-500 transition-all placeholder-gray-600">
+                    <p class="text-[10px] text-gray-500 italic mt-1">Ukiacha wazi, mfumo utaweka picha mbadala yenyewe.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Maelezo Mafupi (Description)</label>
+                    <textarea id="pDesc" rows="4" required placeholder="Andika sifa za bidhaa au faida zake hapa kwa ufasaha..." 
+                        class="w-full bg-[#0b1329] text-white px-4 py-3 border border-[#2a3a5c] rounded-xl outline-none focus:border-blue-500 transition-all placeholder-gray-600 resize-none"></textarea>
+                </div>
+
+                <button type="submit" id="btnSubmit"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition-all flex justify-center items-center gap-2 cursor-pointer border border-blue-400/30 text-sm tracking-wide mt-2">
+                    <i class="fa-solid fa-floppy-disk"></i> Hifadhi Kwenye Database
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="bg-[#1c2541] border-t border-[#2a3a5c] py-4 text-center text-[10px] text-gray-500 uppercase tracking-widest">
+        &copy; 2026 LTC Management Hub &bull; Hardcoded Secure Connection
+    </footer>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const SUPABASE_URL = "https://ftjhlsdvfkfyobmnplsx.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0amhsc2R2ZmtmeW9ibW5wbHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2ODg0NTQsImV4cCI6MjA5NzI2NDQ1NH0.iradYIFdGqwfLH6duWfVEL952MMZZCgxDwyj-kR2__8";
+        
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function uploadToSupabase(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmit');
+            
+            const name = document.getElementById('pName').value.trim();
+            const price = parseInt(document.getElementById('pPrice').value);
+            const desc = document.getElementById('pDesc').value.trim();
+            let image = document.getElementById('pImage').value.trim();
+
+            if(!image) {
+                image = "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80";
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = "<i class='fa-solid fa-spinner animate-spin'></i> Inatuma...";
+
+            try {
+                const { error } = await _supabase
+                    .from('Products')
+                    .insert([{ name: name, price: price, description: desc, image_url: image }]);
+
+                if (error) throw error;
+
+                alert("Hongera! Bidhaa imehifadhiwa kikamilifu kwenye Supabase cloud!");
+                document.getElementById('adminForm').reset();
+
+            } catch (err) {
+                alert("Imefeli! Sababu: " + err.message + "\n\n(Hii inaweza kusababishwa na tatizo la mitambo ya Supabase kuwa chini kwa sasa kama inavyoonekana kwenye screenshot yako. Jaribu tena baada ya muda mfupi!)");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = "<i class='fa-solid fa-floppy-disk'></i> Hifadhi Kwenye Database";
+            }
+        }
+    </script>
+</body>
+</html>
